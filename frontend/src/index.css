@@ -73,3 +73,7 @@ pre {
 .badge-succeeded { background: #dff6dd; color: #107c10; }
 .badge-failed { background: #fde7e9; color: #c50f1f; }
 .badge-skipped { background: #ebebeb; color: #616161; }
+.palette-error {
+  background: #fde7e9; color: #8a1c1c; border-radius: 4px; padding: 8px 10px; font-size: 12px; margin-bottom: 8px;
+}
+.palette-error p { margin: 6px 0; }

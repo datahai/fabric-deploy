@@ -45,6 +45,7 @@ function Editor() {
   const [mock, setMock] = useState<boolean | null>(null)
   const [run, setRun] = useState<RunState | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [loadError, setLoadError] = useState<string | null>(null)
   const fileInput = useRef<HTMLInputElement>(null)
   const { screenToFlowPosition, fitView } = useReactFlow()
 
@@ -52,10 +53,15 @@ function Editor() {
   const selected = nodes.find((n) => n.selected)
   const running = run?.status === 'running'
 
-  useEffect(() => {
-    api.tasks().then(setTasks).catch((e) => setError(`Cannot reach backend: ${e.message}`))
+  const loadTasks = useCallback(() => {
+    api
+      .tasks()
+      .then(setTasks)
+      .catch((e) => setLoadError(e.message))
     api.health().then((h) => setMock(h.mock)).catch(() => {})
   }, [])
+
+  useEffect(loadTasks, [loadTasks])
 
   // Autosave
   useEffect(() => {
@@ -190,7 +196,14 @@ function Editor() {
           </div>
         )}
         <div className="main">
-          <Palette tasks={tasks} />
+          <Palette
+            tasks={tasks}
+            loadError={loadError}
+            onRetry={() => {
+              setLoadError(null)
+              loadTasks()
+            }}
+          />
           <div className="canvas" onDragOver={(e) => e.preventDefault()} onDrop={onDrop}>
             <ReactFlow
               nodes={nodes}

@@ -5,6 +5,9 @@ async function json<T>(r: Response): Promise<T> {
     const body = await r.json().catch(() => ({}))
     throw new Error(body.detail ?? `${r.status} ${r.statusText}`)
   }
+  if (!(r.headers.get('content-type') ?? '').includes('json')) {
+    throw new Error(`Expected JSON from ${r.url} but got ${r.headers.get('content-type') ?? 'no content type'}`)
+  }
   return r.json()
 }
 

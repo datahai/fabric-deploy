@@ -22,29 +22,71 @@ task's outputs (such as the new workspace ID) flow to the tasks downstream of it
 
 ## Quick start
 
-Requirements: Python 3.11+ and Node 20+.
+Requirements:
+
+- **Python 3.11+**
+- **Node.js 20.19+ or 22.12+** (Vite needs this; Node 20.13 and older will not start the frontend). Check with `node -v`. Node 22 LTS is recommended.
+
+You need two terminals: one for the backend and one for the frontend.
+
+### 1. Backend (mock mode)
+
+macOS / Linux:
 
 ```bash
-# Backend
+cd backend
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+FABRIC_MOCK=1 uvicorn app.main:app --reload --port 8000
+```
+
+Windows, Command Prompt:
+
+```bat
 cd backend
 python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
+.venv\Scripts\activate.bat
 pip install -r requirements.txt
-FABRIC_MOCK=1 uvicorn app.main:app --reload --port 8000   # Windows PowerShell: $env:FABRIC_MOCK=1; uvicorn ...
+set FABRIC_MOCK=1
+uvicorn app.main:app --reload --port 8000
+```
 
-# Frontend (second terminal)
+Windows, PowerShell:
+
+```powershell
+cd backend
+python -m venv .venv
+.venv\Scripts\Activate.ps1      # if blocked: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+pip install -r requirements.txt
+$env:FABRIC_MOCK = "1"
+uvicorn app.main:app --reload --port 8000
+```
+
+Check it works: http://127.0.0.1:8000/api/tasks should show JSON listing three tasks.
+
+### 2. Frontend
+
+Same on every platform:
+
+```bash
 cd frontend
 npm install
 npm run dev
 ```
 
-Open http://localhost:5173. The sample pipeline loads on first visit.
+Open http://localhost:5173. The **Tasks** palette is down the left-hand side of the page, with
+Create Workspace, Assign Capacity and Assign Permissions. Drag one onto the canvas in the middle,
+then drag from the dot on a node's right edge to the dot on another node's left edge to connect them.
+The sample pipeline loads on first visit.
 
-To serve everything from one port instead, run `npm run build` in `frontend/` and open http://localhost:8000.
+If the palette shows *Can't load tasks from the backend*, the backend isn't running or isn't on port 8000.
+
+To serve everything from one port instead, run `npm run build` in `frontend/` and open http://127.0.0.1:8000.
 
 ## Connecting to real Fabric
 
-Drop `FABRIC_MOCK` and choose one of:
+Unset `FABRIC_MOCK` (or set it to `0`) and choose one of:
 
 1. **Your own login**: run `az login`. The backend uses `DefaultAzureCredential`, which picks up the Azure CLI session.
 2. **Service principal**: set `FABRIC_TENANT_ID`, `FABRIC_CLIENT_ID` and `FABRIC_CLIENT_SECRET` (see `.env.example`).
